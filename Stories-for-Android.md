@@ -130,7 +130,7 @@ Finally, the **Story Editing mode** can be launched in two ways:
 
 The library is designed to be extended via different java interfaces we generically called Providers, because the functionality will be provided externally via these interfaces. If these are set, these will be used in different ways and moments as explained below.
 
-- **MediaPickerProvider (mandatory)**: this is an interface that serves the purpose of passing control to a media picker interface that is provided by the user of the library, in which the application user can select media that is finally going to be passed back to the Stories library, to be used as background for Story slides. The media picker on the other hand will be passing back a set of picked media URIs using the EXTRA_MEDIA_URIS extra in `onActivityResult()`. This extra can be passed in a plain intent and will be loaded in `onLoadFromIntent()` if  `startActivityForResult()` is not used.
+- **MediaPickerProvider (mandatory)**: this is an interface that serves the purpose of passing control to a media picker interface that is provided by the user of the library, in which the application user can select media that is finally going to be passed back to the Stories library, to be used as background for Story slides. The media picker on the other hand will be passing back a set of picked media URIs using the `EXTRA_MEDIA_URIS` extra in `onActivityResult()`. This extra can be passed in a plain intent and will be loaded in `onLoadFromIntent()` if  `startActivityForResult()` is not used.
 - `SnackbarProvider` (optional): this interface will be used when the Stories library needs to express something to the user (for example, that a saving process has started or finished, did it finish with error or successfully, etc.). The Stories library falls back to using Toasts when a SnackbarProvider is not present.
 - `AuthenticationHeadersProvider` (optional): use this interface if you need special HTTP headers to be sent along with image / video requests for background images being fed to the library to be used as Story frame backgrounds.
 - `MetadataProvider` (optional): this is a joker provider; information passed through this provider will be sent along with the result events so the application can determine which results correspond to which application triggered action (or use it for whatever you need as well).
@@ -150,33 +150,33 @@ The best way to see these in action is to check the [demo app](https://github.co
 
 The Stories library will end up producing media files that can be consumed as you wish. Given it produces one jpeg/mp4 file per Story slide, you can use it in whatever form you'd like, without any further need to process or understand other non-standard formats.
 
-The information about how the Story was originally arranged by the user, along with the error/success state of each saving process is delivered via EventBus using a simple abstraction which we called `StorySaveResult`.
+The information about how the Story was originally arranged by the user, along with the error/success state of each saving process is delivered via [`EventBus`](https://github.com/greenrobot/EventBus) using a simple abstraction which we called `StorySaveResult`.
 
 #### 9:16 exports
 
 The library optimizes output for viewing (consumption). The majority of devices out there are 9:16 or a taller variant of that and as such, we decided the simplest way is to standardize at 9:16.
 
-At the same time, we're trying to offer a WYSIWYG kind of experience so, whenever possible, we try to accommodate things on the screen the same way things will be looking like when exported. This piece of code reflects the decision tree we're using to decide where to anchor background images and whether or not to show a black area at the bottom to cover whatever is getting cut after exporting to 9:16 compatible formats.
+At the same time, we're trying to offer a WYSIWYG kind of experience so, whenever possible, we try to accommodate things on the screen the same way things will be looking like when exported. This [piece of code](https://github.com/Automattic/stories-android/pull/649/files#diff-91f59362418d76a8a4362ad5c6801d7e1f754165385a34df2c6244e011678a5cR2045-R2079) reflects the decision tree we're using to decide where to anchor background images and whether or not to show a black area at the bottom to cover whatever is getting cut after exporting to 9:16 compatible formats.
 
-if the image being loaded matches the aspect ratio of the device screen, use center_crop. No parts would actually be cropped, given the matching aspect ratio it should fit  except the opaque bar given we're normalizing to 9:16 on export
-if the device is taller than 9:16, and the image is portrait just crop the bottom (showing the opaque bar)
-else, load with fit-center (black bars on the side that doesn't fit)
+- if the image being loaded matches the aspect ratio of the device screen, use `center_crop`. No parts would actually be cropped, given the matching aspect ratio it should fit  except the opaque bar given we're normalizing to 9:16 on export
+- if the device is taller than 9:16, and the image is portrait just crop the bottom (showing the opaque bar)
+- else, load with [`fit-center`](https://developer.android.com/reference/android/graphics/Matrix.ScaleToFit#CENTER) (black bars on the side that doesn't fit)
 
 
 
 #### EventBus events
 
-The FrameSaveService process will emit save progress signals for each of the Story’s slides through EventBus events.
-(If you’d like to see more, take a look at StorySaveProcessor in FrameSaveService in the Stories for Android library).
+The `FrameSaveService` process will emit save progress signals for each of the Story’s slides through EventBus events.
+(If you’d like to see more, take a look at [`StorySaveProcessor` in `FrameSaveService`](https://github.com/Automattic/stories-android/blob/b1affdf38d284f644ef905af166293167f78eafb/stories/src/main/java/com/wordpress/stories/compose/frame/FrameSaveService.kt#L272-L375) in the Stories for Android library).
 
 We have these events for each frame:
 
-FrameSaveStart. Triggered each time a frame is about to start its saving process.
-FrameSaveProgress. Informed progressively as the save operation is performed.
-FrameSaveCompleted. This is broadcasted after a successful frame save.
-FrameSaveCanceled. This is currently unused, given we don’t offer user-triggered cancelation as of today
-FrameSaveFailed. This is an error in attempting to save a Story slide/frame.
-StorySaveResult. Once all frames have finished being processed, this event is issued with the overall result and also an array of results for each contained frame.
+- `FrameSaveStart`. Triggered each time a frame is about to start its saving process.
+- `FrameSaveProgress`. Informed progressively as the save operation is performed.
+- `FrameSaveCompleted`. This is broadcasted after a successful frame save.
+- `FrameSaveCanceled`. This is currently unused, given we don’t offer user-triggered cancelation as of today
+- `FrameSaveFailed`. This is an error in attempting to save a Story slide/frame.
+- `StorySaveResult`. Once all frames have finished being processed, this event is issued with the overall result and also an array of results for each contained frame.
 
 There is also a subtlety: the static image slides will get a start event and then a complete or failed event, but no intermediate progress reports given we don’t really have much progress to inform about; the process is snappy with these. Progress events are mostly there for lengthier operations such as video composing and processing.
 
@@ -215,7 +215,7 @@ The PhotoEditor library is in the heart of the creation process and allows addin
 
 #### CameraX
 Google's CameraX library is the recommended approach for camera apps to deal with camera hardware. We use it for live preview / capture mode.
-Important note on this: as of the time of writing(May 2021) we're stuck with version alpha-06 of the library, given the Video capture use case is still in development and alpha06 the version that offered best results for us. See this open draft PR for more information on the state of things with regards to CameraX upgrades.
+Important note on this: as of the time of writing (May 2021) we're stuck with version alpha-06 of the library, given the Video capture use case is still in development and alpha06 was the version that offered best results for us. See this open draft PR for more information on the state of things with regards to CameraX upgrades.
 
 
 
