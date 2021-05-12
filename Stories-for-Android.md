@@ -107,43 +107,43 @@ Here are a few terms we use:
 
 The Stories library main entry point is the abstract `ComposeLoopFrameActivity`. By implementing an Activity that extends from it and setting the mandatory providers and listeners, you'll be able to integrate it in your project in minutes. An example of this can be found in the [demo app here](https://github.com/Automattic/stories-android/tree/develop/app).
 
-Given that the ComposeLoopFrameActvity is central to the architecture, most of the actions and functionality can be triggered by means of the Android Intent system and a few modifiers as seen in the following section.
+Given that the [`ComposeLoopFrameActivity`](https://github.com/Automattic/stories-android/blob/develop/stories/src/main/java/com/wordpress/stories/compose/ComposeLoopFrameActivity.kt) is central to the architecture, most of the actions and functionality can be triggered by means of the Android Intent system and a few modifiers as seen in the following section.
 
 #### Intent Extras
 - `EXTRA_LAUNCH_WPSTORIES_CAMERA_REQUESTED`
 - `KEY_STORY_SAVE_RESULT`
 - `KEY_STORY_EDIT_MODE`
-- `KEY_STORY_INDEX` (see `getStoryIndexFromIntentOrBundle()`)
+- `KEY_STORY_INDEX` (see [`getStoryIndexFromIntentOrBundle()`](https://github.com/Automattic/stories-android/blob/21263ce37d10219b3f48dead1f815e3de8103e52/stories/src/main/java/com/wordpress/stories/util/BundleUtils.kt#L8))
 - `requestCodes.EXTRA_MEDIA_URIS`
 
-The Live Preview / Capture mode (implemented with CameraX) can be triggered by passing a boolean extra `EXTRA_LAUNCH_WPSTORIES_CAMERA_REQUESTED` to the ComposeLoopFrameActivity launching intent.
+The **Live Preview / Capture mode** (implemented with [CameraX](https://developer.android.com/jetpack/androidx/releases/camera)) can be triggered by passing a boolean extra `EXTRA_LAUNCH_WPSTORIES_CAMERA_REQUESTED` to the ComposeLoopFrameActivity launching intent.
 
-The Error handling mode will be automatically presented when a `KEY_STORY_SAVE_RESULT` is passed along with a serialized `StorySaveResult` object, and any of the frames in the Story is errored. The `StorySaveResult` object will contain all the information needed to populate the Story slides along with which slides were errored, so that the user can retry each one individually, or directly discard each slide individually. Error handling flows were designed as a core part of the library from the beginning.
+The **Error handling mode** will be automatically presented when a `KEY_STORY_SAVE_RESULT` is passed along with a serialized `StorySaveResult` object, and any of the frames in the Story is errored. The `StorySaveResult` object will contain all the information needed to populate the Story slides along with which slides were errored, so that the user can retry each one individually, or directly discard each slide individually. Error handling flows were designed as a core part of the library from the beginning.
 
 
-Finally, the Story Editing mode can be launched in two ways:
+Finally, the **Story Editing mode** can be launched in two ways:
 - when passing a `KEY_STORY_SAVE_RESULT` serializable extra along with the intent, and all the slides in the Story have a successful saved result. The `StorySaveResult` will contain all the information to populate the Story slides.
-- when passing a Story index (which should be already loaded in the StoryRepository) combined with the  KEY_STORY_EDIT_MODE extra value set to true.
+- when passing a Story index (which should be already loaded in the StoryRepository) combined with the `KEY_STORY_EDIT_MODE` extra value set to true.
 
 
 #### Providers and listeners
 
 The library is designed to be extended via different java interfaces we generically called Providers, because the functionality will be provided externally via these interfaces. If these are set, these will be used in different ways and moments as explained below.
 
-MediaPickerProvider (mandatory): this is an interface that serves the purpose of passing control to a media picker interface that is provided by the user of the library, in which the application user can select media that is finally going to be passed back to the Stories library, to be used as background for Story slides. The media picker on the other hand will be passing back a set of picked media URIs using the EXTRA_MEDIA_URIS extra in `onActivityResult()`. This extra can be passed in a plain intent and will be loaded in `onLoadFromIntent()` if  `startActivityForResult()` is not used.
-SnackbarProvider (optional): this interface will be used when the Stories library needs to express something to the user (for example, that a saving process has started or finished, did it finish with error or successfully, etc.). The Stories library falls back to using Toasts when a SnackbarProvider is not present.
-AuthenticationHeadersProvider (optional): use this interface if you need special HTTP headers to be sent along with image / video requests for background images being fed to the library to be used as Story frame backgrounds.
-MetadataProvider (optional): this is a joker provider; information passed through this provider will be sent along with the result events so the application can determine which results correspond to which application triggered action (or use it for whatever you need as well).
-NotificationIntentLoader  (optional). When saving a Story, the library will be calling this in the case of errors.
-StoryDiscardListener (optional): implement and set this listener to be informed of when the user discards either a single Frame or the entire current Story.
-StoriesAnalyticsListener (optional): called each time the text on a Story slide is changed.
-NotificationTrackerProvider (optional): called to track events for showing internal notifications (differentiates on shown, tapped, dismissed).
-PrepublishingEventProvider (optional): this is getting called each time the user taps on the check to save a Story. If you need to request metadata (such as a title for the Story) before saving, this is the hook to use.
-PermissionDialogProvider (optional): only used in the case the permissions needed by the library are permanently denied. Fill in your own dialog to be presented when called. Defaults to using a Toast if not.
-GenericAnnouncementDialogProvider: to be called in `onStart()` once. You can choose to make a generic announcement here.
-setUseTempCaptureFile(boolean): just indicates whether CameraX captures will be saved using a temporary file or a file that can be broadcasted as available to use through the system (note these are not the final produced Story slides files).
+- **MediaPickerProvider (mandatory)**: this is an interface that serves the purpose of passing control to a media picker interface that is provided by the user of the library, in which the application user can select media that is finally going to be passed back to the Stories library, to be used as background for Story slides. The media picker on the other hand will be passing back a set of picked media URIs using the EXTRA_MEDIA_URIS extra in `onActivityResult()`. This extra can be passed in a plain intent and will be loaded in `onLoadFromIntent()` if  `startActivityForResult()` is not used.
+- `SnackbarProvider` (optional): this interface will be used when the Stories library needs to express something to the user (for example, that a saving process has started or finished, did it finish with error or successfully, etc.). The Stories library falls back to using Toasts when a SnackbarProvider is not present.
+- `AuthenticationHeadersProvider` (optional): use this interface if you need special HTTP headers to be sent along with image / video requests for background images being fed to the library to be used as Story frame backgrounds.
+- `MetadataProvider` (optional): this is a joker provider; information passed through this provider will be sent along with the result events so the application can determine which results correspond to which application triggered action (or use it for whatever you need as well).
+- `NotificationIntentLoader`  (optional). When saving a Story, the library will be calling this in the case of errors.
+- `StoryDiscardListener` (optional): implement and set this listener to be informed of when the user discards either a single Frame or the entire current Story.
+- `StoriesAnalyticsListener` (optional): called each time the text on a Story slide is changed.
+- `NotificationTrackerProvider` (optional): called to track events for showing internal notifications (differentiates on shown, tapped, dismissed).
+- `PrepublishingEventProvider` (optional): this is getting called each time the user taps on the check to save a Story. If you need to request metadata (such as a title for the Story) before saving, this is the hook to use.
+- `PermissionDialogProvider` (optional): only used in the case the permissions needed by the library are permanently denied. Fill in your own dialog to be presented when called. Defaults to using a Toast if not.
+- `GenericAnnouncementDialogProvider`: to be called in `onStart()` once. You can choose to make a generic announcement here.
+- `setUseTempCaptureFile(boolean)`: just indicates whether CameraX captures will be saved using a temporary file or a file that can be broadcasted as available to use through the system (note these are not the final produced Story slides files).
 
-The best way to see these in action is to check the demo app.
+The best way to see these in action is to check the [demo app](https://github.com/Automattic/stories-android/tree/develop/app).
 
 
 ### Output
