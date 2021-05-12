@@ -97,24 +97,24 @@ Once all slides have been successfully retried (and thus, the whole Story is dee
 
 ### Glossary
 Here are a few terms we use:
-A Story is a collection of slides, organized in a certain order.
-A Slide (or more commonly seen in code: StoryFrame) is a flattened media item, which is saved into some known media format such as jpeg (for static images) or mp4 (for videos).
-“Flattened” in this context refers to a background image / video plus any other views that were dropped on top (typically: text and emoji), all composed together in a new produced image or video file. The added views (emoji, text) in this newly produced media cannot be separated from it given they are now one unique image / video composition.
-Added Views: these are all the views that were added to an original background source (again typically: emoji and text).
-Background Source: the original image / video being used as a background for working on a Slide’s composition.
+- A Story is a collection of slides, organized in a certain order.
+- A Slide (or more commonly seen in code: StoryFrame) is a flattened media item, which is saved into some known media format such as jpeg (for static images) or mp4 (for videos).
+- “Flattened” in this context refers to a background image / video plus any other views that were dropped on top (typically: text and emoji), all composed together in a new produced image or video file. The added views (emoji, text) in this newly produced media cannot be separated from it given they are now one unique image / video composition.
+- Added Views: these are all the views that were added to an original background source (again typically: emoji and text).
+- Background Source: the original image / video being used as a background for working on a Slide’s composition.
 
 ### Entry points
 
-The Stories library main entry point is the abstract `ComposeLoopFrameActivity`. By implementing an Activity that extends from it and setting the mandatory providers and listeners, you'll be able to integrate it in your project in minutes. An example of this can be found in the demo app here.
+The Stories library main entry point is the abstract `ComposeLoopFrameActivity`. By implementing an Activity that extends from it and setting the mandatory providers and listeners, you'll be able to integrate it in your project in minutes. An example of this can be found in the [demo app here](https://github.com/Automattic/stories-android/tree/develop/app).
 
 Given that the ComposeLoopFrameActvity is central to the architecture, most of the actions and functionality can be triggered by means of the Android Intent system and a few modifiers as seen in the following section.
 
 #### Intent Extras
-EXTRA_LAUNCH_WPSTORIES_CAMERA_REQUESTED
-KEY_STORY_SAVE_RESULT
-KEY_STORY_EDIT_MODE
-KEY_STORY_INDEX (see getStoryIndexFromIntentOrBundle())
-requestCodes.EXTRA_MEDIA_URIS
+- `EXTRA_LAUNCH_WPSTORIES_CAMERA_REQUESTED`
+- `KEY_STORY_SAVE_RESULT`
+- `KEY_STORY_EDIT_MODE`
+- `KEY_STORY_INDEX` (see `getStoryIndexFromIntentOrBundle()`)
+- `requestCodes.EXTRA_MEDIA_URIS`
 
 The Live Preview / Capture mode (implemented with CameraX) can be triggered by passing a boolean extra `EXTRA_LAUNCH_WPSTORIES_CAMERA_REQUESTED` to the ComposeLoopFrameActivity launching intent.
 
@@ -122,8 +122,8 @@ The Error handling mode will be automatically presented when a `KEY_STORY_SAVE_R
 
 
 Finally, the Story Editing mode can be launched in two ways:
-when passing a `KEY_STORY_SAVE_RESULT` serializable extra along with the intent, and all the slides in the Story have a successful saved result. The `StorySaveResult` will contain all the information to populate the Story slides.
-When passing a Story index (which should be already loaded in the StoryRepository) combined with the  KEY_STORY_EDIT_MODE extra value set to true.
+- when passing a `KEY_STORY_SAVE_RESULT` serializable extra along with the intent, and all the slides in the Story have a successful saved result. The `StorySaveResult` will contain all the information to populate the Story slides.
+- when passing a Story index (which should be already loaded in the StoryRepository) combined with the  KEY_STORY_EDIT_MODE extra value set to true.
 
 
 #### Providers and listeners
