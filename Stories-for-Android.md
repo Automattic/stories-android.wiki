@@ -9,7 +9,6 @@ The Stories library will provide your users with a single screen where they can 
  <img src="https://cldup.com/wxMJksfsc0-3000x3000.png" alt="drawing" width="200" align="center"/>
 </p>
 <br/>
-<br/>
 
 The Stories library is designed to have the least friction in integration, but still should be extensible. The provided UI has been entirely designed with an aim at covering the usual flows for creating image or video slides and adding them to an ordered arrangement we call a Story. Users can rearrange the order in which slides should appear, and add colorful text which they can resize and drag around intuitively.
 
@@ -28,9 +27,10 @@ Ready? Let's get started!
 ## Operating modes
 
 There are three main states or modes in which the library can operate. These modes directly relate to the purpose and mission the user is going to be performing at each moment, which are different from one another, these being:
-Live preview / capture mode
-Story editing mode
-Error handling mode
+
+- Live preview / capture mode
+- Story editing mode
+- Error handling mode
 
 
 ### Live preview / capture mode
@@ -42,7 +42,7 @@ They can record a video using tap and hold on the shutter control. Visual as wel
 
 Videos are capped at 30 seconds in length. Currently, we only use autofocus when available. Also noteworthy, pinch to zoom is not available at the moment.
 
-[INSERT VIDEO HERE] https://cloudup.com/cRjDqyq_JUV 
+See [video here](https://cloudup.com/cRjDqyq_JUV).
 
 Users can also benefit from the Flash state button (auto, on, off) which is available depending on the camera selected, and they can also flip to use the front camera and vice versa, using the flip button to the right of the shutter.
 
@@ -54,21 +54,20 @@ The button to the left of the shutter (labeled "Upload") is a direct link to the
 This is the main mode, or the mode in which we expect the user to be spending most time in.
 
 The Story editing mode screen is composed of two main parts:
-the Background surface manager
-the Story frame selector
+- the Background surface manager
+- the Story frame selector
 
 The Story frame selector provides a seamless way to ehm, select slides (frames) that will be shown on the main part of the screen.
 
 The Surface manager is a component of the library which handles quickly switching between static image background slides to video slides. Videos are played in an infinite loop, and they re-start each time the user taps on the selector to change slides.
 
 The creation tools available here are:
-Pinch to zoom on the background image
-Add fancy text
-Pinch to zoom on added text
-Add emoji (currently disabled due to bugginess, but the provisions for it are mostly in place)
+- Pinch to zoom on the background image
+- Add fancy text
+- Pinch to zoom on added text
+- Add emoji (currently disabled due to bugginess, but the provisions for it are mostly in place)
 
-See this short video here to see how these tools play together:
-[INSERT VIDEO HERE] https://cloudup.com/ccLcA1F96Ti 
+Watch this [short video here](https://cloudup.com/ccLcA1F96Ti) to see how these tools play together.
 
 
 ### Error handling mode
@@ -79,15 +78,15 @@ When something goes wrong in the saving process and a slide can't be saved, this
 
 Tapping on an error notification, its quick action, or on the snackbar's action button will take the user to the Story composer (ComposeLoopFrameActivity) and put it in Error handling mode:
 
-[INSERT VIDEO HERE or maybe UPDATE SCREENSHOT?]
-https://user-images.githubusercontent.com/6597771/77430395-e1080d00-6db9-11ea-862e-e25e47fd4d26.png
-
-
+<p align="center">
+ <img src="https://user-images.githubusercontent.com/6597771/77430395-e1080d00-6db9-11ea-862e-e25e47fd4d26.png" alt="drawing" width="600" align="center"/>
+</p>
+<br/>
 
 
 The error handling mode has the following particularities:
-It focuses on solving errors
-It does not allow slide editing
+- It focuses on solving errors
+- It does not allow slide editing
 
 The intent here is to either retry a failed save, or remove a slide completely. This is due to the fact that save errors are rather temporary (so an individual slide retry should work most of the time), or definitive (in which case, it only makes sense to remove the slide entirely and start over). Temporary errors are typically due to some combination of concurrency and device space availability, so most of the time things should be retriable.
 
