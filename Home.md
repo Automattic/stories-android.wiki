@@ -20,6 +20,7 @@ As a developer, you don't even need to worry about the internals (although you'r
 
 Ready? Let's get started!
 
+Next: [Operating modes](https://github.com/Automattic/stories-android/wiki/1.-Operating-modes)
 
 
 
